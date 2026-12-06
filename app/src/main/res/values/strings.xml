@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wingman</string>
+    <string name="service_label">Wingman bubble</string>
+    <string name="service_summary">Reply ideas in Bumble, Tinder and Hinge. You always press Send.</string>
+    <string name="service_description">Shows the Wingman bubble while Bumble, Tinder or Hinge is open. When you tap the bubble, Wingman reads the chat or profile on your screen, takes a screenshot of it, and sends both to Claude (Anthropic\'s AI) with your API key to suggest replies. It doesn\'t read other apps. It never taps, scrolls or sends anything: Use only fills in the message box, and you press Send yourself. Android tells Wingman which app is open so it knows when to show the bubble.</string>
+</resources>
