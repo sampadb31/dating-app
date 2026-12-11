@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --wm-accent: #5b3fe0;
+  --wm-on-accent: #ffffff;
+  --wm-accent-soft: #ede8ff;
+  --wm-bg: #f6f5fa;
+  --wm-surface: #ffffff;
+  --wm-surface2: #f0eff5;
+  --wm-text: #1b1a22;
+  --wm-muted: #6b6978;
+  --wm-border: #e2e0ea;
+  --wm-warn-bg: #fff4db;
+  --wm-warn-text: #6e4a00;
+  --wm-error: #b3261e;
+  --wm-good: #1e7b47;
+  --wm-scrim: rgba(0, 0, 0, 0.54);
+}
+
+.dark {
+  --wm-accent: #a18cff;
+  --wm-on-accent: #1a1033;
+  --wm-accent-soft: #2d2550;
+  --wm-bg: #121117;
+  --wm-surface: #1d1c24;
+  --wm-surface2: #2a2932;
+  --wm-text: #f1f0f5;
+  --wm-muted: #a9a7b5;
+  --wm-border: #3a3944;
+  --wm-warn-bg: #3a2e14;
+  --wm-warn-text: #ffd98a;
+  --wm-error: #ff9b9b;
+  --wm-good: #7ee2a8;
+  --wm-scrim: rgba(0, 0, 0, 0.65);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--wm-bg);
+  color: var(--wm-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(28%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-sheet {
+  animation: sheetSlideUp 200ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}

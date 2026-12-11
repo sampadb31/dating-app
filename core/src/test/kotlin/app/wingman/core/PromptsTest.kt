@@ -7,19 +7,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PromptsTest {
-    /** Structured outputs need every object closed, every key required, and none of the unsupported constraints. */
+    /** Structured outputs need every key required and none of the unsupported constraints. */
     private fun checkSchema(schema: Map<*, *>, path: String = "$") {
-        val unsupported = listOf("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems", "pattern", "multipleOf")
+        val unsupported = listOf("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems", "pattern", "multipleOf", "additionalProperties")
         for (key in unsupported) assertFalse(key in schema, "$path uses unsupported \"$key\"")
         when (schema["type"]) {
-            "object" -> {
-                assertEquals(false, schema["additionalProperties"], "$path must set additionalProperties: false")
+            "OBJECT" -> {
                 val properties = schema["properties"] as Map<*, *>
                 assertEquals(properties.keys.map { it.toString() }.sorted(), (schema["required"] as List<*>).map { it.toString() }.sorted(), "$path must require every key")
                 for ((k, v) in properties) checkSchema(v as Map<*, *>, "$path.$k")
             }
-            "array" -> checkSchema(schema["items"] as Map<*, *>, "$path[]")
-            else -> assertTrue(schema["type"] in listOf("string", "number", "integer", "boolean"), "$path has type ${schema["type"]}")
+            "ARRAY" -> checkSchema(schema["items"] as Map<*, *>, "$path[]")
+            else -> assertTrue(schema["type"] in listOf("STRING", "NUMBER", "INTEGER", "BOOLEAN"), "$path has type ${schema["type"]}")
         }
     }
 
@@ -121,12 +120,11 @@ class PromptsTest {
     @Test
     fun `cost estimate uses the model's price`() {
         val usage = TokenUsage(input = 1_000_000, output = 100_000)
-        assertEquals(6.0, costOf("claude-opus-5-5", usage), 1e-9)
-        assertEquals(3.0, costOf("claude-sonnet-5-5", usage), 1e-9)
-        assertEquals(0.15, costOf("claude-haiku-5-5", usage), 1e-9)
-        // A fallback model Wingman doesn't list is priced like the model that was asked for.
-        assertEquals(0.15, costOf("claude-something-else", usage, requested = ClaudeModel.HAIKU_5_5), 1e-9)
-        assertEquals(ClaudeModel.OPUS_5_5, ClaudeModel.of("unknown"))
+        assertEquals(0.55, costOf("gemini-4-hydrogen", usage), 1e-9)
+        assertEquals(0.14, costOf("gemini-3.5-flash-lite", usage), 1e-9)
+        // An unlisted model version is priced like the model that was asked for.
+        assertEquals(0.14, costOf("gemini-something-else", usage, requested = GeminiModel.GEMINI_3_5_FLASH_LITE), 1e-9)
+        assertEquals(GeminiModel.GEMINI_4_FLASH, GeminiModel.of("unknown"))
     }
 
     @Test

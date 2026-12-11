@@ -31,8 +31,8 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import app.wingman.core.CapturedScreen
-import app.wingman.core.ClaudeModel
 import app.wingman.core.DatingApp
+import app.wingman.core.GeminiModel
 import app.wingman.core.UserProfile
 
 /** Setup and settings: API key, turning on the bubble, your profile, model, spending and privacy. */
@@ -118,7 +118,7 @@ class MainActivity : Activity() {
         row.addView(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(ui.dp(52), ui.dp(52)))
         val texts = ui.vertical().apply { setPadding(ui.dp(12), 0, 0, 0) }
         texts.add(ui.text("Wingman", 26f, bold = true))
-        texts.add(ui.caption("Reply ideas for Bumble, Tinder and Hinge, from Claude. You always press Send."), 2)
+        texts.add(ui.caption("Reply ideas for Bumble, Tinder and Hinge, from Google Gemini. You always press Send."), 2)
         row.addView(texts, ui.weight())
         content.add(row, 8)
     }
@@ -126,12 +126,12 @@ class MainActivity : Activity() {
     private fun buildKey(content: LinearLayout) {
         val card = section(
             content,
-            "1. Your Claude API key",
-            "Wingman uses your own key, so you pay Claude directly for what you use: a few cents a tap. The key stays on this phone.",
+            "1. Your Google Gemini API key",
+            "Wingman uses your own Gemini API key directly from your phone. The key stays in private storage on this device.",
         )
         keyStatus = ui.text("", 14f, bold = true)
         card.add(keyStatus, 12)
-        keyInput = ui.field("Paste your key (starts with sk-ant-)").apply {
+        keyInput = ui.field("Paste your key (starts with AIza)").apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             typeface = Typeface.MONOSPACE
         }
@@ -147,13 +147,13 @@ class MainActivity : Activity() {
                 listOf(
                     ui.button("Save key", ButtonStyle.PRIMARY) { saveKey() },
                     ui.button("Paste", ButtonStyle.SECONDARY) { pasteKey() },
-                    ui.button("Get a key", ButtonStyle.OUTLINE) { openLink("https://platform.claude.com/settings/keys") },
+                    ui.button("Get a key", ButtonStyle.OUTLINE) { openLink("https://aistudio.google.com/apikey") },
                     removeKey,
                 ),
             ),
             10,
         )
-        card.add(ui.caption("No key yet? Sign in at platform.claude.com, add some credit under Billing (5 dollars lasts a long time), then create a key under API keys and copy it."), 10)
+        card.add(ui.caption("No key yet? Sign in at aistudio.google.com/apikey, tap Create API key, and paste it here."), 10)
     }
 
     private fun buildService(content: LinearLayout) {
@@ -221,14 +221,13 @@ class MainActivity : Activity() {
 
     private fun buildSettings(content: LinearLayout) {
         val card = section(content, "Settings")
-        card.add(label("Claude model"), 12)
+        card.add(label("Gemini model"), 12)
         val estimates = mapOf(
-            ClaudeModel.OPUS_5_5 to "about 3 to 6 cents a tap",
-            ClaudeModel.SONNET_5_5 to "about 2 to 3 cents a tap",
-            ClaudeModel.HAIKU_5_5 to "well under 1 cent a tap",
+            GeminiModel.GEMINI_4_FLASH to "best balance of wit, speed and screenshot reading",
+            GeminiModel.GEMINI_3_5_FLASH_LITE to "fastest and lowest token cost",
         )
         modelGroup = RadioGroup(this)
-        for (model in ClaudeModel.entries) {
+        for (model in GeminiModel.entries) {
             val text = SpannableStringBuilder(model.label).append("\n")
             val start = text.length
             text.append(estimates[model].orEmpty())
@@ -247,7 +246,7 @@ class MainActivity : Activity() {
             )
         }
         modelGroup.setOnCheckedChangeListener { group, checkedId ->
-            val model = group.findViewById<RadioButton>(checkedId)?.tag as? ClaudeModel
+            val model = group.findViewById<RadioButton>(checkedId)?.tag as? GeminiModel
             if (!loading && model != null) store.model = model
         }
         card.add(modelGroup, 4)
@@ -289,7 +288,7 @@ class MainActivity : Activity() {
         val card = section(content, "Spending")
         spendText = ui.text("", 15f)
         card.add(spendText, 8)
-        card.add(ui.caption("Estimated from Claude's token counts. Claude bills your API account directly; you can set a monthly limit at platform.claude.com."), 6)
+        card.add(ui.caption("Estimated from Gemini's token counts. Free-tier requests cost nothing; paid usage is billed by Google AI."), 6)
         card.add(
             ui.buttonRow(
                 listOf(
@@ -307,7 +306,7 @@ class MainActivity : Activity() {
         val card = section(content, "Privacy")
         val points = listOf(
             "Wingman reads the screen only when you tap the bubble or one of its buttons, and only in Bumble, Tinder and Hinge.",
-            "What it reads (a screenshot and the text on screen) goes straight from your phone to Claude with your key. There's no Wingman server.",
+            "What it reads (a screenshot and the text on screen) goes straight from your phone to Google Gemini with your key. There's no Wingman server.",
             "It never reads what you're typing in the message box.",
             "Your key, your profile and notes about matches stay on this phone and aren't backed up.",
             "Wingman never taps, scrolls or sends messages. Use fills in the message box; you press Send.",
@@ -411,7 +410,7 @@ class MainActivity : Activity() {
         store.apiKey = key
         keyInput.setText("")
         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(keyInput.windowToken, 0)
-        toast(if (key.startsWith("sk-ant-")) "Key saved" else "Saved, but that doesn't look like a Claude API key (they start with sk-ant-). Double-check it.")
+        toast(if (key.startsWith("AIza")) "Key saved" else "Saved, but that doesn't look like a Google Gemini API key (they start with AIza). Double-check it.")
         refresh()
     }
 

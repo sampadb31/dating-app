@@ -17,12 +17,31 @@ android {
         versionName = "1.0"
     }
 
+    val workspaceKeystore = file("${rootDir}/debug.keystore")
+    if (workspaceKeystore.exists()) {
+        signingConfigs {
+            create("debugConfig") {
+                storeFile = workspaceKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+    val apkSigning = if (workspaceKeystore.exists()) {
+        signingConfigs.getByName("debugConfig")
+    } else {
+        signingConfigs.getByName("debug")
+    }
+
     buildTypes {
+        debug {
+            signingConfig = apkSigning
+        }
         release {
-            // Not shrunk: the Claude SDK reads its own classes by reflection, and a full build is the
-            // safest choice for an app installed by hand. Signed with the debug key so it installs directly.
+            // Signed with the debug key so the APK installs directly on your phone.
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = apkSigning
         }
     }
 

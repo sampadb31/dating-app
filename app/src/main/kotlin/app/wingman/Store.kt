@@ -1,7 +1,7 @@
 package app.wingman
 
 import android.content.Context
-import app.wingman.core.ClaudeModel
+import app.wingman.core.GeminiModel
 import app.wingman.core.MatchMemory
 import app.wingman.core.SuggestRequest
 import app.wingman.core.Tone
@@ -20,8 +20,8 @@ class Store(context: Context) {
         get() = prefs.getString("api_key", "").orEmpty()
         set(value) = prefs.edit().putString("api_key", value.trim()).apply()
 
-    var model: ClaudeModel
-        get() = ClaudeModel.of(prefs.getString("model", null))
+    var model: GeminiModel
+        get() = GeminiModel.of(prefs.getString("model", null))
         set(value) = prefs.edit().putString("model", value.id).apply()
 
     var replyCount: Int

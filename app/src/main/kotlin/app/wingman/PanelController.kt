@@ -7,10 +7,10 @@ import app.wingman.core.AboutMe
 import app.wingman.core.Answer
 import app.wingman.core.CapturedScreen
 import app.wingman.core.ChatLine
-import app.wingman.core.ClaudeModel
-import app.wingman.core.ClaudeService
 import app.wingman.core.DatingApp
 import app.wingman.core.Demo
+import app.wingman.core.GeminiModel
+import app.wingman.core.GeminiService
 import app.wingman.core.LearnMode
 import app.wingman.core.MatchMemory
 import app.wingman.core.ProfileAnalysis
@@ -45,7 +45,7 @@ object Work {
             val result = try {
                 Result.success(work())
             } catch (e: Throwable) {
-                Result.failure(ClaudeService.friendlyError(e))
+                Result.failure(GeminiService.friendlyError(e))
             }
             main.post { if (!job.cancelled) done(result) }
         }
@@ -55,7 +55,7 @@ object Work {
     fun background(work: () -> Unit) = pool.execute(work)
 }
 
-/** Where answers come from: Claude, or sample data for the demo. */
+/** Where answers come from: Google Gemini, or sample data for the demo. */
 interface Backend {
     val isDemo: Boolean
     fun suggest(me: UserProfile, memory: MatchMemory?, screen: CapturedScreen, request: SuggestRequest): Answer<Suggestions>
@@ -64,32 +64,32 @@ interface Backend {
     fun tweak(me: UserProfile, reply: String, tweak: Tweak, conversation: List<ChatLine>): Answer<String>
 }
 
-class ClaudeBackend(private val store: Store) : Backend {
+class GeminiBackend(private val store: Store) : Backend {
     override val isDemo = false
-    private var client: ClaudeService? = null
-    private var clientFor: Pair<String, ClaudeModel>? = null
+    private var client: GeminiService? = null
+    private var clientFor: Pair<String, GeminiModel>? = null
 
     /** One client per key and model; a new one is made when either changes in settings. */
     @Synchronized
-    private fun claude(): ClaudeService {
+    private fun gemini(): GeminiService {
         val wanted = store.apiKey to store.model
         client?.let { if (clientFor == wanted) return it }
         client?.close()
-        return ClaudeService(wanted.first, wanted.second).also {
+        return GeminiService(wanted.first, wanted.second).also {
             client = it
             clientFor = wanted
         }
     }
 
     override fun suggest(me: UserProfile, memory: MatchMemory?, screen: CapturedScreen, request: SuggestRequest) =
-        claude().suggest(me, memory, screen, request)
+        gemini().suggest(me, memory, screen, request)
 
-    override fun analyzeProfile(me: UserProfile, screens: List<CapturedScreen>) = claude().analyzeProfile(me, screens)
+    override fun analyzeProfile(me: UserProfile, screens: List<CapturedScreen>) = gemini().analyzeProfile(me, screens)
 
-    override fun learnMe(screen: CapturedScreen, mode: LearnMode) = claude().learnMe(screen, mode)
+    override fun learnMe(screen: CapturedScreen, mode: LearnMode) = gemini().learnMe(screen, mode)
 
     override fun tweak(me: UserProfile, reply: String, tweak: Tweak, conversation: List<ChatLine>) =
-        claude().tweak(me, reply, tweak, "", conversation)
+        gemini().tweak(me, reply, tweak, "", conversation)
 }
 
 class DemoBackend : Backend {
@@ -227,7 +227,7 @@ class PanelController(
         val current = screen ?: return captureThenSuggest()
         if (!backend.isDemo && store.apiKey.isBlank()) {
             retry = null
-            show(PanelState.Failed("Add your Claude API key in the Wingman app first.", WingmanException.Kind.NO_KEY, canRetry = false))
+            show(PanelState.Failed("Add your Google Gemini API key in the Wingman app first.", WingmanException.Kind.NO_KEY, canRetry = false))
             return
         }
         job?.cancel()
@@ -390,7 +390,7 @@ class PanelController(
         device.hideBar()
         if (!backend.isDemo && store.apiKey.isBlank()) {
             retry = null
-            show(PanelState.Failed("Add your Claude API key in the Wingman app first.", WingmanException.Kind.NO_KEY, canRetry = false))
+            show(PanelState.Failed("Add your Google Gemini API key in the Wingman app first.", WingmanException.Kind.NO_KEY, canRetry = false))
             return
         }
         retry = { analyze(screens) }
@@ -468,7 +468,7 @@ class PanelController(
         device.hideBar()
         if (!backend.isDemo && store.apiKey.isBlank()) {
             retry = null
-            show(PanelState.Failed("Add your Claude API key in the Wingman app first.", WingmanException.Kind.NO_KEY, canRetry = false))
+            show(PanelState.Failed("Add your Google Gemini API key in the Wingman app first.", WingmanException.Kind.NO_KEY, canRetry = false))
             return
         }
         retry = { learn(captured, mode) }
@@ -550,7 +550,7 @@ class PanelController(
     }
 
     private fun fail(e: Throwable) {
-        val error = e as? WingmanException ?: ClaudeService.friendlyError(e)
+        val error = e as? WingmanException ?: GeminiService.friendlyError(e)
         show(PanelState.Failed(error.message ?: "Something went wrong.", error.kind, canRetry = retry != null))
     }
 
@@ -561,8 +561,8 @@ class PanelController(
     private fun footerFor(answer: Answer<*>): String {
         if (backend.isDemo) return "Demo: sample data. Nothing was read or sent."
         val requested = store.model
-        val name = ClaudeModel.entries.firstOrNull { it.id == answer.model }?.label?.substringBefore(" (") ?: answer.model
-        val fallback = if (answer.model != requested.id) " (fallback model)" else ""
+        val name = GeminiModel.entries.firstOrNull { it.id == answer.model }?.label?.substringBefore(" (") ?: answer.model
+        val fallback = if (answer.model != requested.id) " (alternate version)" else ""
         return "${formatCost(answer.cost)} · $name$fallback"
     }
 

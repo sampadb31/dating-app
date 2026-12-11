@@ -119,7 +119,7 @@ class WingmanService : AccessibilityService(), Device, BubbleView.Listener {
         ui = ContextThemeWrapper(this, R.style.Theme_Wingman)
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         store = Store(this)
-        controller = PanelController(ui, store, ClaudeBackend(store), this)
+        controller = PanelController(ui, store, GeminiBackend(store), this)
         lastConfig = configKey(resources.configuration)
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)

@@ -60,9 +60,9 @@ class SmokeTest {
         assertTrue("accessibility is off in a fresh install", hasText(root, "Off"))
         snapScroll(root, "settings_light")
 
-        field(root, "Paste your key").setText("sk-ant-api03-test-abcd")
+        field(root, "Paste your key").setText("AIzaSyTestKey1234abcd")
         click(button(root, "Save key"))
-        assertEquals("sk-ant-api03-test-abcd", Store(activity).apiKey)
+        assertEquals("AIzaSyTestKey1234abcd", Store(activity).apiKey)
         assertTrue(hasText(root, "Key saved (ends in abcd)"))
 
         field(root, "e.g. 27").setText("29, architect in Mumbai")
@@ -72,8 +72,8 @@ class SmokeTest {
         assertEquals("dry humour, lowercase", Store(activity).me.style)
         controller.resume()
 
-        click(all(root).filterIsInstance<TextView>().first { it.text.toString().startsWith("Claude Haiku") })
-        assertEquals("claude-haiku-5-5", Store(activity).model.id)
+        click(all(root).filterIsInstance<TextView>().first { it.text.toString().startsWith("Gemini 3.5 Flash Lite") })
+        assertEquals("gemini-3.5-flash-lite", Store(activity).model.id)
         click(button(root, "5"))
         assertEquals(5, Store(activity).replyCount)
         click(all(root).filterIsInstance<TextView>().first { it.text.toString() == "Show the bubble in dating apps" })

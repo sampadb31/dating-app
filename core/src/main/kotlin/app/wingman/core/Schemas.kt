@@ -1,31 +1,29 @@
 package app.wingman.core
 
 /**
- * JSON schemas for structured outputs, so every answer from Claude is valid JSON of the expected
- * shape. Every object is closed (additionalProperties: false) and lists all its keys as required.
- * Same schemas as the browser version.
+ * Gemini responseSchema definitions for structured JSON output, so every answer from Gemini
+ * matches the expected shape. Uses uppercase OpenAPI/Gemini Schema types (OBJECT, ARRAY, STRING).
  */
 object Schemas {
     private fun str(description: String? = null): Map<String, Any> =
-        if (description == null) mapOf("type" to "string") else mapOf("type" to "string", "description" to description)
+        if (description == null) mapOf("type" to "STRING") else mapOf("type" to "STRING", "description" to description)
 
     private fun oneOf(values: List<String>, description: String? = null): Map<String, Any> =
         buildMap {
-            put("type", "string")
+            put("type", "STRING")
             put("enum", values)
             if (description != null) put("description", description)
         }
 
     private fun list(items: Map<String, Any>, description: String? = null): Map<String, Any> =
         buildMap {
-            put("type", "array")
+            put("type", "ARRAY")
             put("items", items)
             if (description != null) put("description", description)
         }
 
     private fun obj(vararg properties: Pair<String, Map<String, Any>>): Map<String, Any> = linkedMapOf(
-        "type" to "object",
-        "additionalProperties" to false,
+        "type" to "OBJECT",
         "required" to properties.map { it.first },
         "properties" to linkedMapOf(*properties),
     )

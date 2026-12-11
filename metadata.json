@@ -1,0 +1,8 @@
+{
+  "name": "Wingman",
+  "description": "Reply ideas for Bumble, Tinder and Hinge, powered by Google Gemini. You always press Send.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
